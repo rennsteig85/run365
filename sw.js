@@ -1,0 +1,5 @@
+/* Offline-Betrieb: alle Dateien werden bei der Installation gespeichert. Neue Version = neuer Cache. */
+const V = 'run365-602bd0b1dd64', F = ["./","./app.css","./app.js","./fonts/heros-700.woff","./fonts/inter-400.woff","./fonts/inter-500.woff","./fonts/inter-600.woff","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest"];
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('run365-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return; e.respondWith(caches.open(V).then(async c => (await c.match(e.request, { ignoreSearch: true })) ?? (e.request.mode === 'navigate' ? (await c.match('./index.html')) ?? fetch(e.request) : fetch(e.request)))); });
